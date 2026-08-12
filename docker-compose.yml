@@ -1,0 +1,43 @@
+
+
+services:
+
+  db:
+    image: postgres:17-alpine
+    container_name: postgres-db-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: mysecretpassword
+      POSTGRES_DB: text_analyzer
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend-service:
+    build: ./backend
+    container_name: backend-service
+    ports:
+      - "7000:7000"
+    environment:
+      PORT: 7000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: mysecretpassword
+      DB_NAME: text_analyzer
+      ADMIN_CODE: 1234
+    depends_on:
+      - db
+
+  frontend-service:
+    build: ./frontend
+    container_name: frontend-service
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend-service
+
+volumes:
+  postgres_data:
